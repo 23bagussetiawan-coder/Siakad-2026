@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "users": {
+      "title": "users",
+      "description": "User profiles database matching Auth UID mapping with role-based access fields",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "nama": { "type": "string" },
+        "role": { "type": "string" },
+        "idRef": { "type": "string" }
+      },
+      "required": ["uid", "email", "nama", "role", "idRef"]
+    },
+    "mahasiswa": {
+      "title": "Mahasiswa",
+      "description": "SIAKAD student profile schema",
+      "type": "object",
+      "properties": {
+        "nim": { "type": "string" },
+        "nama": { "type": "string" },
+        "angkatan": { "type": "string" },
+        "kelas": { "type": "string" },
+        "noHp": { "type": "string" },
+        "email": { "type": "string" },
+        "foto": { "type": "string" }
+      },
+      "required": ["nim", "nama", "angkatan", "kelas", "email"]
+    },
+    "dosen": {
+      "title": "Dosen",
+      "description": "SIAKAD lecturer/faculty profile schema",
+      "type": "object",
+      "properties": {
+        "nidn": { "type": "string" },
+        "nama": { "type": "string" },
+        "bidang": { "type": "string" },
+        "email": { "type": "string" }
+      },
+      "required": ["nidn", "nama", "bidang", "email"]
+    },
+    "matakuliah": {
+      "title": "MataKuliah",
+      "description": "Subject curriculum catalog schema",
+      "type": "object",
+      "properties": {
+        "kodeMk": { "type": "string" },
+        "namaMk": { "type": "string" },
+        "sks": { "type": "integer" },
+        "semester": { "type": "string" },
+        "dosenPengampu": { "type": "string" }
+      },
+      "required": ["kodeMk", "namaMk", "sks", "semester", "dosenPengampu"]
+    },
+    "kelas": {
+      "title": "Kelas",
+      "description": "SIAKAD academic class information",
+      "type": "object",
+      "properties": {
+        "namaKelas": { "type": "string" },
+        "tahunAjaran": { "type": "string" },
+        "kapasitas": { "type": "integer" }
+      },
+      "required": ["namaKelas", "tahunAjaran", "kapasitas"]
+    },
+    "nilai": {
+      "title": "Nilai",
+      "description": "Student grade entry details sheet",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nim": { "type": "string" },
+        "kodeMk": { "type": "string" },
+        "semester": { "type": "string" },
+        "dosenNidn": { "type": "string" },
+        "tugas": { "type": "number" },
+        "uts": { "type": "number" },
+        "uas": { "type": "number" },
+        "nilaiAkhir": { "type": "number" },
+        "nilaiHuruf": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "nim", "kodeMk", "semester", "dosenNidn", "tugas", "uts", "uas", "nilaiAkhir", "nilaiHuruf", "status"]
+    },
+    "logs": {
+      "title": "LogAktivitas",
+      "description": "SIAKAD academic log entries for audit trailing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "user": { "type": "string" },
+        "role": { "type": "string" },
+        "aksi": { "type": "string" },
+        "rincian": { "type": "string" }
+      },
+      "required": ["id", "timestamp", "user", "role", "aksi", "rincian"]
+    }
+  },
+  "firestore": {
+    "users/{uid}": {
+      "schema": "users",
+      "description": "Collection of user metadata mapped to Auth UIDs"
+    },
+    "mahasiswa/{nim}": {
+      "schema": "mahasiswa",
+      "description": "Collection of students indexed by NIM"
+    },
+    "dosen/{nidn}": {
+      "schema": "dosen",
+      "description": "Collection of lecturers indexed by NIDN"
+    },
+    "matakuliah/{kodeMk}": {
+      "schema": "matakuliah",
+      "description": "Collection of courses indexed by course code"
+    },
+    "kelas/{namaKelas}": {
+      "schema": "kelas",
+      "description": "Collection of classroom configurations"
+    },
+    "nilai/{id}": {
+      "schema": "nilai",
+      "description": "Grades catalog stored by unique grade item ID"
+    },
+    "logs/{id}": {
+      "schema": "logs",
+      "description": "Shared activity and audit journal logs"
+    }
+  }
+}

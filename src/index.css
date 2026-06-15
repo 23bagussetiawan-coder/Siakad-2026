@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply antialiased selection:bg-indigo-500/10;
+  }
+}
+
+/* Frosted Glass Custom Themes */
+.glass-bg {
+  background: linear-gradient(135deg, #131424 0%, #171833 45%, #1c234a 100%) !important;
+}
+.glass-bg-radial {
+  background: radial-gradient(circle at 10% 20%, rgba(19, 20, 36, 1) 0%, rgba(28, 35, 74, 1) 100%) !important;
+}
+.light .glass-bg {
+  background: linear-gradient(135deg, #f4f6fc 0%, #edf1ff 40%, #e0f2fe 75%, #f0fdf4 100%) !important;
+}
+
+/* Glass Panels */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+.light .glass-panel {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(224, 231, 255, 0.9) !important;
+  color: #1e293b !important;
+  box-shadow: 0 16px 40px -12px rgba(100, 116, 139, 0.07), 0 2px 8px -2px rgba(100, 116, 139, 0.02) !important;
+}
+
+/* Header & Sidebar */
+.glass-header {
+  background: rgba(15, 23, 42, 0.15) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.light .glass-header {
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border-bottom: 1px solid rgba(224, 231, 255, 0.8) !important;
+  box-shadow: 0 4px 20px -5px rgba(100, 116, 139, 0.05) !important;
+}
+
+.glass-sidebar {
+  background: rgba(15, 23, 42, 0.06) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.light .glass-sidebar {
+  background: rgba(255, 255, 255, 0.45) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-right: 1px solid rgba(224, 231, 255, 0.8) !important;
+}
+
+/* Inputs & Form widgets */
+.glass-input {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+}
+.glass-input::placeholder {
+  color: #94a3b8 !important;
+}
+.light .glass-input {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(224, 231, 255, 0.9) !important;
+  color: #1e293b !important;
+}
+.light .glass-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Glass Buttons with glowing active/hover styles */
+.glass-btn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  transition: all 0.2s ease !important;
+  color: #f1f5f9 !important;
+}
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+.light .glass-btn {
+  background: rgba(255, 255, 255, 0.8) !important;
+  border: 1px solid rgba(224, 231, 255, 0.9) !important;
+  color: #334155 !important;
+  box-shadow: 0 2px 8px -2px rgba(100, 116, 139, 0.05) !important;
+}
+.light .glass-btn:hover {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: #c7d2fe !important;
+  color: #1e1b4b !important;
+  box-shadow: 0 4px 12px -2px rgba(100, 116, 139, 0.08) !important;
+}
+
+/* Custom Table headers and cells for Frosted theme */
+.glass-th {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+.light .glass-th {
+  background: rgba(224, 231, 255, 0.5) !important;
+  color: #312e81 !important;
+  font-weight: 600 !important;
+}
+
+.glass-tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+.glass-tr:hover {
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+.light .glass-tr {
+  border-bottom: 1px solid rgba(224, 231, 255, 0.4) !important;
+}
+.light .glass-tr:hover {
+  background: rgba(224, 231, 255, 0.2) !important;
+}
+
+/* Luxury bounce subtle visual cue for action panel uprise */
+@keyframes bounceSubtle {
+  0%, 100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -4px);
+  }
+}
+
+.animate-bounce-subtle {
+  animation: bounceSubtle 3s ease-in-out infinite;
+}
+
+/* Custom Standard Printing Styles */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px !important;
+  }
+
+  /* Disable backgrounds removal for print */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Hide headers, footers, sidebars, toast, floating bars */
+  header,
+  aside,
+  .print\:hidden,
+  button,
+  select,
+  input,
+  .fixed,
+  .z-50 {
+    display: none !important;
+  }
+
+  /* Optimize layout */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th, td {
+    border: 1px solid #111111 !important;
+    padding: 6px !important;
+  }
+}

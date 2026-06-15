@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default Deny-All Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ----------------------------------------------------
+    // GLOBAL REUSABLE SECURITY HELPERS
+    // ----------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function currentUserEmail() {
+      return request.auth.token.email;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Admin authorization rule by email
+    function isAdmin() {
+      return isSignedIn() && (
+        currentUserEmail() == '23.bagus.setiawan@poltekindonusa.ac.id' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin')
+      );
+    }
+
+    // Check if the current user has the 'Dosen' role
+    function isDosen() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Dosen';
+    }
+
+    // Check if the current user has the 'Mahasiswa' role
+    function isMahasiswa() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Mahasiswa';
+    }
+
+    // Retrieve the user profile reference name/NIM/NIDN
+    function getUserRef() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.idRef;
+    }
+
+    // ----------------------------------------------------
+    // SCHEMATIC VALIDATOR BLUEPRINTS
+    // ----------------------------------------------------
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'nama', 'role', 'idRef']) &&
+        data.keys().size() == 5 &&
+        data.uid is string &&
+        data.email is string &&
+        data.nama is string &&
+        data.role is string &&
+        data.idRef is string;
+    }
+
+    function isValidMahasiswa(data) {
+      return data.keys().hasAll(['nim', 'nama', 'angkatan', 'kelas', 'noHp', 'email']) &&
+        data.nim is string && data.nim.size() > 0 &&
+        data.nama is string && data.nama.size() > 0 &&
+        data.angkatan is string &&
+        data.kelas is string &&
+        data.noHp is string &&
+        data.email is string && data.email.size() > 0;
+    }
+
+    function isValidDosen(data) {
+      return data.keys().hasAll(['nidn', 'nama', 'bidang', 'email']) &&
+        data.keys().size() == 4 &&
+        data.nidn is string && data.nidn.size() > 0 &&
+        data.nama is string && data.nama.size() > 0 &&
+        data.bidang is string &&
+        data.email is string && data.email.size() > 0;
+    }
+
+    function isValidMataKuliah(data) {
+      return data.keys().hasAll(['kodeMk', 'namaMk', 'sks', 'semester', 'dosenPengampu']) &&
+        data.keys().size() == 5 &&
+        data.kodeMk is string && data.kodeMk.size() > 0 &&
+        data.namaMk is string && data.namaMk.size() > 0 &&
+        data.sks is int &&
+        data.semester is string &&
+        data.dosenPengampu is string && data.dosenPengampu.size() > 0;
+    }
+
+    function isValidKelas(data) {
+      return data.keys().hasAll(['namaKelas', 'tahunAjaran', 'kapasitas']) &&
+        data.keys().size() == 3 &&
+        data.namaKelas is string && data.namaKelas.size() > 0 &&
+        data.tahunAjaran is string &&
+        data.kapasitas is int;
+    }
+
+    function isValidNilai(data) {
+      return data.keys().hasAll(['id', 'nim', 'kodeMk', 'semester', 'dosenNidn', 'tugas', 'uts', 'uas', 'nilaiAkhir', 'nilaiHuruf', 'status']) &&
+        data.keys().size() == 11 &&
+        data.id is string && data.id.size() > 0 &&
+        data.nim is string && data.nim.size() > 0 &&
+        data.kodeMk is string &&
+        data.semester is string &&
+        data.dosenNidn is string &&
+        (data.tugas is number || data.tugas is int) &&
+        (data.uts is number || data.uts is int) &&
+        (data.uas is number || data.uas is int) &&
+        (data.nilaiAkhir is number || data.nilaiAkhir is int) &&
+        data.nilaiHuruf is string &&
+        data.status is string;
+    }
+
+    function isValidLog(data) {
+      return data.keys().hasAll(['id', 'timestamp', 'user', 'role', 'aksi', 'rincian']) &&
+        data.keys().size() == 6 &&
+        data.id is string &&
+        data.timestamp is string &&
+        data.user is string &&
+        data.role is string &&
+        data.aksi is string &&
+        data.rincian is string;
+    }
+
+    // ----------------------------------------------------
+    // COLLECTIONS RULE TARGETS
+    // ----------------------------------------------------
+
+    // USERS COLLECTION
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin() || isDosen());
+      allow create: if isSignedIn() && (request.auth.uid == uid) && isValidUser(request.resource.data) && (
+        request.resource.data.role == 'Mahasiswa' || 
+        request.resource.data.role == 'Dosen' || 
+        currentUserEmail() == '23.bagus.setiawan@poltekindonusa.ac.id'
+      );
+      allow update: if isSignedIn() && (request.auth.uid == uid || isAdmin()) && isValidUser(request.resource.data) && (
+        request.resource.data.role == resource.data.role // prevent self role-switch
+      );
+      allow delete: if isAdmin();
+    }
+
+    // MAHASISWA COLLECTION
+    match /mahasiswa/{nim} {
+      allow read: if isSignedIn() && (isAdmin() || isDosen() || (isMahasiswa() && getUserRef() == nim));
+      allow write: if isAdmin();
+    }
+
+    // DOSEN COLLECTION
+    match /dosen/{nidn} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // KELAS COLLECTION
+    match /kelas/{namaKelas} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // MATAKULIAH COLLECTION
+    match /matakuliah/{kodeMk} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // NILAI COLLECTION
+    match /nilai/{id} {
+      allow read: if isSignedIn() && (isAdmin() || isDosen() || (isMahasiswa() && resource.data.nim == getUserRef()));
+      allow create: if isSignedIn() && (isAdmin() || isDosen()) && isValidNilai(request.resource.data);
+      allow update: if isSignedIn() && (isAdmin() || isDosen()) && isValidNilai(request.resource.data);
+      allow delete: if isAdmin() || isDosen();
+    }
+
+    // LOGS COLLECTION
+    match /logs/{id} {
+      allow read: if isSignedIn() && (isAdmin() || isDosen());
+      allow create: if isSignedIn() && isValidLog(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+  }
+}

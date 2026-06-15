@@ -1,0 +1,6 @@
+{
+  "name": "SIAKAD 2026",
+  "description": "Sistem Informasi Akademik 100% Online dengan Google Sheets dan Google Drive integration - by Bagus Setiawan",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
